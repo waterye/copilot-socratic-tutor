@@ -9,7 +9,16 @@ Installing this single plugin automatically installs **both** the skill and the 
 
 ## Installation
 
-### GitHub Copilot CLI / App
+### Recommended: Install via Marketplace (GitHub Copilot CLI / App)
+
+This repository includes `.github/plugin/marketplace.json`, so you can register it as a marketplace and install the plugin with auto-update support:
+
+```bash
+copilot plugin marketplace add waterye/copilot-socratic-tutor
+copilot plugin install socratic-tutor@copilot-socratic-tutor
+```
+
+### Direct Install (current CLI versions)
 
 ```bash
 copilot plugin install waterye/copilot-socratic-tutor
@@ -48,6 +57,7 @@ Copilot automatically loads the `socratic-tutor` skill and opens the **Socratic 
 
 ```text
 copilot-socratic-tutor/
+├── .github/plugin/marketplace.json    # Self-hosted Copilot plugin marketplace manifest
 ├── plugin.json                        # Copilot plugin manifest (skills/ + extensions/)
 ├── skills/
 │   └── socratic-tutor/
