@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Socratic Tutor</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">Σ</span>
+          <span class="brand-title">Socratic Tutor</span>
+        </div>
+        <span id="status-pill" class="status-pill" data-state="synced">
+          <span class="status-dot"></span>
+          <span id="status-text">已同步</span>
+        </span>
+      </div>
+      <div class="topbar-actions">
+        <select id="course-select" class="course-select hidden" aria-label="Course selector"></select>
+        <button id="btn-new-topic" class="btn btn-sm btn-primary" type="button"></button>
+        <button id="btn-state-modal" class="btn btn-sm" type="button"></button>
+        <button id="btn-lang" class="btn btn-sm btn-mono" type="button">EN</button>
+      </div>
+    </header>
+
+    <main id="main-content" class="main-content"></main>
+
+    <footer id="command-dock" class="command-dock hidden">
+      <div class="dock-row">
+        <button class="btn btn-sm" data-trigger="difficulty" data-difficulty="easier" id="cmd-easier" type="button"></button>
+        <button class="btn btn-sm" data-trigger="difficulty" data-difficulty="harder" id="cmd-harder" type="button"></button>
+        <button class="btn btn-sm" data-trigger="just_tell_me" id="cmd-tell" type="button"></button>
+        <button class="btn btn-sm" data-trigger="spaced_review" id="cmd-review" type="button"></button>
+      </div>
+      <div class="dock-row dock-row-secondary">
+        <button class="btn btn-sm" data-trigger="resume_course" id="cmd-resume" type="button"></button>
+        <button class="btn btn-sm" data-trigger="final_assessment" id="cmd-final" type="button"></button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- New Topic Modal -->
+  <div id="modal-new-topic" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-new-title"></h2>
+        <button class="icon-btn" data-close-modal="modal-new-topic" type="button" aria-label="Close">✕</button>
+      </div>
+      <form id="form-new-topic" class="modal-body">
+        <label class="field">
+          <span class="field-label" id="lbl-topic-input"></span>
+          <input id="input-topic" class="text-input" type="text" required autocomplete="off" />
+        </label>
+        <div class="field">
+          <span class="field-label" id="lbl-target-level"></span>
+          <div class="segmented" role="radiogroup">
+            <label class="seg-option">
+              <input type="radio" name="targetLevel" value="4" checked />
+              <span id="opt-target-4"></span>
+            </label>
+            <label class="seg-option">
+              <input type="radio" name="targetLevel" value="5" />
+              <span id="opt-target-5"></span>
+            </label>
+          </div>
+        </div>
+        <div class="preset-chips" id="modal-presets"></div>
+        <div class="modal-footer">
+          <button class="btn" data-close-modal="modal-new-topic" id="btn-new-cancel" type="button"></button>
+          <button class="btn btn-primary" id="btn-new-submit" type="submit"></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Save / Resume / Courses Modal -->
+  <div id="modal-state" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <h2 id="modal-state-title"></h2>
+        <button class="icon-btn" data-close-modal="modal-state" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-btn active" data-tab="export" id="tab-export" type="button"></button>
+        <button class="tab-btn" data-tab="import" id="tab-import" type="button"></button>
+        <button class="tab-btn" data-tab="courses" id="tab-courses" type="button"></button>
+      </div>
+      <div class="modal-body">
+        <div id="pane-export" class="tab-pane">
+          <pre id="export-preview" class="code-block"></pre>
+          <div class="modal-footer">
+            <button class="btn" id="btn-copy-export" type="button"></button>
+            <button class="btn btn-primary" id="btn-resume-from-export" type="button"></button>
+          </div>
+        </div>
+        <div id="pane-import" class="tab-pane hidden">
+          <p class="muted-note" id="import-help"></p>
+          <textarea id="import-textarea" class="code-textarea" rows="10"></textarea>
+          <div class="modal-footer">
+            <button class="btn" data-close-modal="modal-state" id="btn-import-cancel" type="button"></button>
+            <button class="btn btn-primary" id="btn-import-submit" type="button"></button>
+          </div>
+        </div>
+        <div id="pane-courses" class="tab-pane hidden">
+          <div id="courses-manager-list" class="courses-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

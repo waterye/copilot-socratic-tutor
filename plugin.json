@@ -1,0 +1,22 @@
+{
+  "name": "socratic-tutor",
+  "description": "Structured Socratic tutoring plugin for GitHub Copilot — bundles the Socratic Tutor skill and a live interactive side-panel Canvas dashboard.",
+  "version": "1.0.0",
+  "author": {
+    "name": "waterye",
+    "url": "https://github.com/waterye"
+  },
+  "homepage": "https://github.com/waterye/copilot-socratic-tutor",
+  "repository": "https://github.com/waterye/copilot-socratic-tutor",
+  "license": "MIT",
+  "keywords": [
+    "copilot",
+    "copilot-plugin",
+    "socratic-tutor",
+    "canvas",
+    "learning",
+    "tutoring"
+  ],
+  "skills": "skills/",
+  "extensions": "extensions/"
+}

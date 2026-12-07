@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "initialization": "module",
+  "canvases": [
+    {
+      "id": "socratic-tutor",
+      "displayName": "Socratic Tutor",
+      "description": "Open the interactive Socratic Tutor dashboard during tutoring, quizzing, or mastery sessions to visualize 0-5 subskill progress, spaced review, misconceptions, saved courses, and interactive study controls.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "courseId": {
+            "type": "string",
+            "description": "Optional saved course ID to open"
+          },
+          "topic": {
+            "type": "string",
+            "description": "Optional topic title to focus (or create a draft course for if not found)"
+          },
+          "lang": {
+            "type": "string",
+            "enum": ["zh", "en"],
+            "description": "UI language ('zh' or 'en')"
+          }
+        },
+        "additionalProperties": false
+      },
+      "actions": [
+        {
+          "name": "get_state",
+          "description": "Read the active course (or specified courseId), saved course list, ASCII skill map, and UI settings.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "courseId": {
+                "type": "string",
+                "description": "Optional course ID to inspect instead of the active course"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "start_course",
+          "description": "Create or update a Socratic tutoring course with its topic, target mastery level (4 or 5), phase, and 1-12 concrete subskills.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "courseId": {
+                "type": "string",
+                "description": "Optional stable course ID slug; auto-generated from topic if omitted"
+              },
+              "topic": {
+                "type": "string",
+                "description": "Topic name, e.g. 'Post-Quantum Cryptography'"
+              },
+              "targetLevel": {
+                "type": "integer",
+                "minimum": 4,
+                "maximum": 5,
+                "description": "Target mastery level per subskill (default 4; 5 for full mastery)"
+              },
+              "phase": {
+                "type": "string",
+                "enum": ["diagnostic", "learning", "review", "final_assessment", "mastered"],
+                "description": "Current tutoring phase (default 'diagnostic')"
+              },
+              "focusSubskillId": {
+                "type": "string",
+                "description": "Optional ID of the currently focused subskill"
+              },
+              "currentQuestion": {
+                "type": "string",
+                "description": "Optional current active Socratic question shown in the focus card"
+              },
+              "lang": {
+                "type": "string",
+                "enum": ["zh", "en"],
+                "description": "Optional UI language preference"
+              },
+              "subskills": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 20,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": { "type": "string" },
+                    "name": { "type": "string" },
+                    "branch": { "type": "string" },
+                    "level": { "type": "integer", "minimum": 0, "maximum": 5 },
+                    "checks": { "type": "integer", "minimum": 0 },
+                    "unpromptedRecall": { "type": "boolean" },
+                    "reviewDue": { "type": "boolean" },
+                    "notes": { "type": "string" }
+                  },
+                  "required": ["name"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": ["topic", "subskills"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "update_subskill",
+          "description": "Update a subskill's mastery level (0-5), independent check progress, unprompted recall flag, spaced review status, notes, focus, and optional attempt record.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "courseId": { "type": "string" },
+              "subskillId": {
+                "type": "string",
+                "description": "Subskill ID or exact name"
+              },
+              "level": { "type": "integer", "minimum": 0, "maximum": 5 },
+              "checks": { "type": "integer", "minimum": 0 },
+              "unpromptedRecall": { "type": "boolean" },
+              "reviewDue": { "type": "boolean" },
+              "notes": { "type": "string" },
+              "focus": { "type": "boolean", "description": "Set this subskill as the current focus" },
+              "attempt": {
+                "type": "object",
+                "properties": {
+                  "outcome": {
+                    "type": "string",
+                    "enum": ["pass", "partial", "fail", "review_pass", "review_fail"]
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": ["diagnostic", "check", "recall", "adversarial", "review", "final"]
+                  },
+                  "summary": { "type": "string" }
+                },
+                "required": ["outcome"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["subskillId"],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "set_session_state",
+          "description": "Update course-level tutoring state: phase, focused subskill, difficulty, active question card, diagnostic count, target level, or summary notes.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "courseId": { "type": "string" },
+              "phase": {
+                "type": "string",
+                "enum": ["diagnostic", "learning", "review", "final_assessment", "mastered"]
+              },
+              "focusSubskillId": { "type": "string" },
+              "difficulty": {
+                "type": "string",
+                "enum": ["easier", "normal", "harder"]
+              },
+              "currentQuestion": { "type": "string" },
+              "diagnosticCount": { "type": "integer", "minimum": 0 },
+              "targetLevel": { "type": "integer", "minimum": 4, "maximum": 5 },
+              "summary": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "log_misconception",
+          "description": "Record a newly spotted misconception or mark an existing misconception as resolved.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "courseId": { "type": "string" },
+              "id": { "type": "string", "description": "Existing misconception ID when updating/resolving" },
+              "subskillId": { "type": "string", "description": "Related subskill ID or name" },
+              "description": { "type": "string", "description": "Concise description of the misconception" },
+              "resolved": { "type": "boolean" }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "export_state",
+          "description": "Generate a compact portable 'save state' block (with ASCII skill map, levels, misconceptions, and covered notes) that can be pasted into any session to resume.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "courseId": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "select_course",
+          "description": "Switch the active course displayed in the canvas to a previously saved course.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "courseId": { "type": "string" }
+            },
+            "required": ["courseId"],
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  ]
+}
